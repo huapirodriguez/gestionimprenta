@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "MaterialRate": {
+      "title": "MaterialRate",
+      "description": "Tarifa por metro cuadrado de un material de imprenta (vinilo, lona o bandera).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID del propietario del taller." },
+        "name": { "type": "string", "description": "Nombre comercial del material." },
+        "category": { "type": "string", "enum": ["vinilo", "lona", "bandera"], "description": "Rubro del material." },
+        "pricePerSqmArs": { "type": "number", "description": "Precio en ARS por m²." },
+        "minBillableSqm": { "type": "number", "description": "Superficie mínima facturable en m²." },
+        "maxRollWidthCm": { "type": "integer", "description": "Ancho máximo de rollo/impresión en cm." },
+        "active": { "type": "boolean", "description": "Indica si el material está habilitado para cotizar." },
+        "notes": { "type": "string", "description": "Notas técnicas opcionales." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de creación (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Fecha de actualización (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "name", "category", "pricePerSqmArs", "minBillableSqm", "maxRollWidthCm", "active", "createdAt", "updatedAt"]
+    },
+    "QuoteExtra": {
+      "title": "QuoteExtra",
+      "description": "Terminación o servicio adicional configurable en ARS.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID del propietario del taller." },
+        "name": { "type": "string", "description": "Nombre del adicional (ej. Ojales, Laminado UV)." },
+        "pricingType": { "type": "string", "enum": ["per_sqm", "per_unit", "fixed"], "description": "Modalidad de cobro." },
+        "priceArs": { "type": "number", "description": "Precio unitario en ARS." },
+        "active": { "type": "boolean", "description": "Indica si el adicional está activo." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de creación (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Fecha de actualización (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "name", "pricingType", "priceArs", "active", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Ficha de cliente con datos de contacto y métricas de historial de compras.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID del propietario del taller." },
+        "firstName": { "type": "string", "description": "Nombre del cliente." },
+        "lastName": { "type": "string", "description": "Apellido del cliente." },
+        "phone": { "type": "string", "description": "Teléfono o WhatsApp del cliente." },
+        "email": { "type": "string", "description": "Correo electrónico para notificaciones." },
+        "notes": { "type": "string", "description": "Preferencias u observaciones de atención." },
+        "ordersCount": { "type": "integer", "description": "Cantidad acumulada de pedidos." },
+        "totalSpentArs": { "type": "number", "description": "Gasto acumulado en ARS." },
+        "lastOrderAt": { "type": "string", "format": "date-time", "description": "Fecha del último pedido." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de creación (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Fecha de actualización (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "firstName", "lastName", "phone", "email", "ordersCount", "totalSpentArs", "createdAt", "updatedAt"]
+    },
+    "PrintOrder": {
+      "title": "PrintOrder",
+      "description": "Pedido o presupuesto confirmado con ítems por m², estado de producción y registro de avisos.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID del propietario del taller." },
+        "orderNumber": { "type": "string", "description": "Código legible del pedido." },
+        "clientId": { "type": "string", "description": "ID del cliente asociado en /users/{userId}/clients." },
+        "clientName": { "type": "string", "description": "Nombre completo del cliente." },
+        "clientEmail": { "type": "string", "description": "Correo electrónico del cliente." },
+        "clientPhone": { "type": "string", "description": "Teléfono del cliente." },
+        "status": { "type": "string", "enum": ["pendiente", "diseno", "impresion", "terminado", "entregado", "cancelado"], "description": "Estado actual del flujo de taller." },
+        "priority": { "type": "string", "enum": ["normal", "urgente"], "description": "Prioridad de producción." },
+        "primaryCategory": { "type": "string", "enum": ["vinilo", "lona", "bandera", "mixto"], "description": "Rubro principal del pedido." },
+        "itemsSummary": { "type": "string", "description": "Resumen legible de ítems." },
+        "items": { "type": "array", "description": "Lista acotada de líneas cotizadas por m²." },
+        "totalSqm": { "type": "number", "description": "Superficie total en m²." },
+        "subtotalArs": { "type": "number", "description": "Subtotal antes de descuentos en ARS." },
+        "discountArs": { "type": "number", "description": "Descuento aplicado en ARS." },
+        "totalArs": { "type": "number", "description": "Importe final al cliente en ARS." },
+        "yearMonth": { "type": "string", "description": "Período contable YYYY-MM para reportes mensuales." },
+        "dueDateLabel": { "type": "string", "description": "Fecha estimada de entrega." },
+        "notes": { "type": "string", "description": "Notas de producción o diseño." },
+        "lastEmailNotifiedStatus": { "type": "string", "description": "Último estado notificado por correo." },
+        "emailNotificationCount": { "type": "integer", "description": "Cantidad de avisos de correo disparados." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Fecha de creación (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Fecha de actualización (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "orderNumber", "clientId", "clientName", "clientEmail", "clientPhone", "status", "priority", "primaryCategory", "itemsSummary", "items", "totalSqm", "subtotalArs", "discountArs", "totalArs", "yearMonth", "emailNotificationCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/MaterialRate" },
+      "description": "Tarifario de materiales por m² propiedad del usuario autenticado."
+    },
+    "/users/{userId}/extras/{extraId}": {
+      "schema": { "$ref": "#/entities/QuoteExtra" },
+      "description": "Terminaciones y adicionales configurables propiedad del usuario autenticado."
+    },
+    "/users/{userId}/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Base de datos de clientes e historial acumulado propiedad del usuario autenticado."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PrintOrder" },
+      "description": "Pedidos y presupuestos en tiempo real propiedad del usuario autenticado."
+    }
+  }
+}

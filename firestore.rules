@@ -1,0 +1,191 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- DOMAIN VALIDATION HELPERS ---
+    function isValidMaterial(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.category in ['vinilo', 'lona', 'bandera'] &&
+             data.pricePerSqmArs is number && data.pricePerSqmArs > 0 && data.pricePerSqmArs <= 10000000 &&
+             data.minBillableSqm is number && data.minBillableSqm >= 0 && data.minBillableSqm <= 100 &&
+             data.maxRollWidthCm is int && data.maxRollWidthCm >= 10 && data.maxRollWidthCm <= 1000 &&
+             data.active is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExtra(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.pricingType in ['per_sqm', 'per_unit', 'fixed'] &&
+             data.priceArs is number && data.priceArs >= 0 && data.priceArs <= 10000000 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidClient(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 60 &&
+             data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 60 &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+             data.email is string && data.email.size() >= 1 && data.email.size() <= 120 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+             data.ordersCount is int && data.ordersCount >= 0 && data.ordersCount <= 1000000 &&
+             data.totalSpentArs is number && data.totalSpentArs >= 0 && data.totalSpentArs <= 1000000000 &&
+             (!('lastOrderAt' in data) || (data.lastOrderAt is timestamp && data.lastOrderAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 30 &&
+             isValidId(data.clientId) &&
+             data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120 &&
+             data.clientEmail is string && data.clientEmail.size() >= 1 && data.clientEmail.size() <= 120 &&
+             data.clientPhone is string && data.clientPhone.size() <= 40 &&
+             data.status in ['pendiente', 'diseno', 'impresion', 'terminado', 'entregado', 'cancelado'] &&
+             data.priority in ['normal', 'urgente'] &&
+             data.primaryCategory in ['vinilo', 'lona', 'bandera', 'mixto'] &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 400 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 20 &&
+             data.items[0] is map &&
+             data.totalSqm is number && data.totalSqm > 0 && data.totalSqm <= 100000 &&
+             data.subtotalArs is number && data.subtotalArs >= 0 && data.subtotalArs <= 100000000 &&
+             data.discountArs is number && data.discountArs >= 0 && data.discountArs <= 100000000 &&
+             data.totalArs is number && data.totalArs >= 0 && data.totalArs <= 100000000 &&
+             data.yearMonth is string && data.yearMonth.matches('^[0-9]{4}-[0-9]{2}$') &&
+             (!('dueDateLabel' in data) || (data.dueDateLabel is string && data.dueDateLabel.size() <= 40)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 600)) &&
+             (!('lastEmailNotifiedStatus' in data) || (data.lastEmailNotifiedStatus is string && data.lastEmailNotifiedStatus.size() <= 30)) &&
+             data.emailNotificationCount is int && data.emailNotificationCount >= 0 && data.emailNotificationCount <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- USER-SCOPED PRINT SHOP COLLECTIONS ---
+    match /users/{userId}/materials/{materialId} {
+      allow get: if isOwner(userId) && isValidId(materialId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(materialId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'category', 'pricePerSqmArs', 'minBillableSqm', 'maxRollWidthCm', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'category', 'pricePerSqmArs', 'minBillableSqm', 'maxRollWidthCm', 'active', 'notes', 'createdAt', 'updatedAt']) &&
+                       isValidMaterial(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(materialId) &&
+                       isValidMaterial(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'pricePerSqmArs', 'minBillableSqm', 'maxRollWidthCm', 'active', 'notes', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(materialId);
+    }
+
+    match /users/{userId}/extras/{extraId} {
+      allow get: if isOwner(userId) && isValidId(extraId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(extraId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'pricingType', 'priceArs', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'pricingType', 'priceArs', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidExtra(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(extraId) &&
+                       isValidExtra(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'pricingType', 'priceArs', 'active', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(extraId);
+    }
+
+    match /users/{userId}/clients/{clientId} {
+      allow get: if isOwner(userId) && isValidId(clientId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(clientId) &&
+                       incoming().keys().hasAll(['userId', 'firstName', 'lastName', 'phone', 'email', 'ordersCount', 'totalSpentArs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'firstName', 'lastName', 'phone', 'email', 'notes', 'ordersCount', 'totalSpentArs', 'lastOrderAt', 'createdAt', 'updatedAt']) &&
+                       isValidClient(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(clientId) &&
+                       isValidClient(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Edit client contact details
+                         incoming().diff(existing()).affectedKeys().hasOnly(['firstName', 'lastName', 'phone', 'email', 'notes', 'updatedAt']) ||
+                         // Action: Update purchase metrics alongside order creation/cancellation
+                         incoming().diff(existing()).affectedKeys().hasOnly(['ordersCount', 'totalSpentArs', 'lastOrderAt', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(clientId);
+    }
+
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isOwner(userId) && isValidId(orderId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       incoming().keys().hasAll(['userId', 'orderNumber', 'clientId', 'clientName', 'clientEmail', 'clientPhone', 'status', 'priority', 'primaryCategory', 'itemsSummary', 'items', 'totalSqm', 'subtotalArs', 'discountArs', 'totalArs', 'yearMonth', 'emailNotificationCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'orderNumber', 'clientId', 'clientName', 'clientEmail', 'clientPhone', 'status', 'priority', 'primaryCategory', 'itemsSummary', 'items', 'totalSqm', 'subtotalArs', 'discountArs', 'totalArs', 'yearMonth', 'dueDateLabel', 'notes', 'lastEmailNotifiedStatus', 'emailNotificationCount', 'createdAt', 'updatedAt']) &&
+                       isValidOrder(incoming(), userId) &&
+                       existsAfter(/databases/$(database)/documents/users/$(userId)/clients/$(incoming().clientId));
+
+      allow update: if isOwner(userId) &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Advance workflow status & record email draft notification (locked once terminal)
+                         (!(existing().status in ['entregado', 'cancelado']) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastEmailNotifiedStatus', 'emailNotificationCount', 'updatedAt'])) ||
+                         // Action 2: Edit production priority, due date, or notes before terminal state
+                         (!(existing().status in ['entregado', 'cancelado']) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['priority', 'dueDateLabel', 'notes', 'updatedAt'])) ||
+                         // Action 3: Log re-sent email draft notification
+                         incoming().diff(existing()).affectedKeys().hasOnly(['lastEmailNotifiedStatus', 'emailNotificationCount', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(orderId);
+    }
+  }
+}
