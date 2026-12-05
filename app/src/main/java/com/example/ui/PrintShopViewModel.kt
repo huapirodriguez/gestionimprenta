@@ -136,7 +136,7 @@ class PrintShopViewModel(
         listOf(
             ChatUiMessage(
                 isUser = false,
-                text = "¡Hola! Soy el Agente IA de Taller CMYK. Puedo cotizar vinilos, lonas y banderas usando tus tarifas reales por m², organizar la cola de impresión del día o analizar las ventas del mes."
+                text = "¡Hola! Soy el Agente IA de Taller MG. Puedo cotizar vinilos, lonas y banderas usando tus tarifas reales por m², organizar la cola de impresión del día o analizar las ventas del mes."
             )
         )
     )

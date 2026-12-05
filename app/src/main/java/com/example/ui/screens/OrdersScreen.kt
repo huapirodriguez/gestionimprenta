@@ -158,7 +158,7 @@ fun OrdersScreen(
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = "Sincronización en tiempo real · Taller CMYK",
+                                text = "Sincronización en tiempo real · Taller MG",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

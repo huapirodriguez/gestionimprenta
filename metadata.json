@@ -1,5 +1,5 @@
 {
-  "name": "Taller CMYK",
+  "name": "Taller MG",
   "description": "Gestión integral para imprenta con cotizador por m² en ARS, panel de pedidos y clientes en tiempo real, avisos por correo, reportes mensuales y agente de IA.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

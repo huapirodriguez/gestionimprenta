@@ -397,7 +397,7 @@ fun AuthScreen(
             }
 
             Text(
-                text = "Taller CMYK",
+                text = "Taller MG",
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
@@ -417,7 +417,7 @@ fun AuthScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_studio_banner),
-                    contentDescription = "Plotter de gran formato Taller CMYK",
+                    contentDescription = "Plotter de gran formato Taller MG",
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(190.dp),

@@ -61,7 +61,7 @@ class PrintAiRepository {
     private val systemPrompt = content {
         text(
             """
-            Sos el Agente Operativo de Inteligencia Artificial de "Taller CMYK", una imprenta digital de gran formato (vinilos, lonas y banderas) en Argentina (moneda: ARS).
+            Sos el Agente Operativo de Inteligencia Artificial de "Taller MG", una imprenta digital de gran formato (vinilos, lonas y banderas) en Argentina (moneda: ARS).
             Tus responsabilidades:
             1. Ayudar a calcular presupuestos exactos por metro cuadrado usando EXCLUSIVAMENTE las tarifas por m² y adicionales reales cargados por el usuario en el contexto.
             2. Gestionar y priorizar pedidos del taller (Pendiente -> En Diseño -> En Impresión -> Terminado -> Entregado), recomendando cómo agrupar materiales y anchos de rollo para optimizar tiempo e insumos.
@@ -283,7 +283,7 @@ Solicitud del cliente / operador:
             extraNames = extraNames,
             suggestedClientName = obj.optString("suggestedClientName").takeIf { it.isNotBlank() && it != "null" },
             notes = obj.optString("notes", ""),
-            summaryMessage = obj.optString("summaryMessage", "Cotización preparada por Taller CMYK IA.")
+            summaryMessage = obj.optString("summaryMessage", "Cotización preparada por Taller MG IA.")
         )
     }
 

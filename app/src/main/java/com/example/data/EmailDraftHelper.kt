@@ -35,14 +35,14 @@ object EmailDraftHelper {
         val nextStepNote = when (newStatus) {
             OrderStatus.PENDIENTE -> "En breve confirmaremos archivos y fecha estimada de salida."
             OrderStatus.DISENO -> "Nuestro equipo está verificando medidas, perfiles de color y terminaciones."
-            OrderStatus.IMPRESION -> "Estamos produciendo tus piezas ($sqmFormatted) en nuestro taller CMYK."
+            OrderStatus.IMPRESION -> "Estamos produciendo tus piezas ($sqmFormatted) en Taller MG."
             OrderStatus.TERMINADO -> "Ya podés pasar a retirarlo por el taller o coordinar el envío."
-            OrderStatus.ENTREGADO -> "Muchas gracias por confiar en Taller CMYK. ¡Te esperamos en tu próximo proyecto!"
+            OrderStatus.ENTREGADO -> "Muchas gracias por confiar en Taller MG. ¡Te esperamos en tu próximo proyecto!"
             OrderStatus.CANCELADO -> "Si necesitás reprogramarlo o generar un nuevo presupuesto, respondé este correo."
         }
 
         val dueLine = order.dueDateLabel?.takeIf { it.isNotBlank() }?.let { "\nFecha estimada: $it" } ?: ""
-        val subject = "[Taller CMYK] Pedido ${order.orderNumber} — ${newStatus.label}"
+        val subject = "[Taller MG] Pedido ${order.orderNumber} — ${newStatus.label}"
         val body = """
 Hola $firstName,
 
@@ -57,7 +57,7 @@ Detalle del pedido ${order.orderNumber}:
 $nextStepNote
 
 Saludos cordiales,
-Equipo Taller CMYK
+Equipo Taller MG
         """.trimIndent()
 
         return EmailDraft(
@@ -80,7 +80,7 @@ Equipo Taller CMYK
             "\n\nAnálisis del Agente IA:\n$it"
         } ?: ""
 
-        val subject = "Reporte Mensual de Ventas — $monthTitle | Taller CMYK"
+        val subject = "Reporte Mensual de Ventas — $monthTitle | Taller MG"
         val body = """
 Reporte Mensual de Ventas ($monthTitle)
 =========================================

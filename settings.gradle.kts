@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Taller CMYK"
+rootProject.name = "Taller MG"
 
 include(":app")

@@ -628,7 +628,7 @@ private fun CalculatorContent(
                             OutlinedButton(
                                 onClick = {
                                     val summaryBody = buildString {
-                                        appendLine("Presupuesto Taller CMYK")
+                                        appendLine("Presupuesto Taller MG")
                                         selectedClient?.let { appendLine("Cliente: ${it.fullName}") }
                                         appendLine()
                                         effectiveLines.forEach { line ->
@@ -637,7 +637,7 @@ private fun CalculatorContent(
                                         if (discount > 0) appendLine("Descuento: -${Formatters.formatArs(discount)}")
                                         appendLine("\nTOTAL: ${Formatters.formatArs(finalTotal)}")
                                     }
-                                    EmailDraftHelper.launchGenericShare(context, "Presupuesto Taller CMYK", summaryBody)
+                                    EmailDraftHelper.launchGenericShare(context, "Presupuesto Taller MG", summaryBody)
                                 },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(14.dp)

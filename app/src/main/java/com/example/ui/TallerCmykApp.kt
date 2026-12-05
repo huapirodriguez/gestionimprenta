@@ -221,7 +221,7 @@ private fun AuthenticatedWorkspace(
                                 }
                             }
                             Column {
-                                Text("Taller CMYK", style = MaterialTheme.typography.titleMedium)
+                                Text("Taller MG", style = MaterialTheme.typography.titleMedium)
                                 if (userDisplayEmail.isNotBlank()) {
                                     Text(
                                         text = userDisplayEmail,
@@ -350,7 +350,7 @@ private fun AuthenticatedWorkspace(
             draft = pendingFallback,
             onCopyText = { text ->
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                cm?.setPrimaryClip(ClipData.newPlainText("Correo Taller CMYK", text))
+                cm?.setPrimaryClip(ClipData.newPlainText("Correo Taller MG", text))
                 scope.launch { snackbarHostState.showSnackbar("Texto copiado al portapapeles.") }
             },
             onShare = { draft ->
